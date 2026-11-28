@@ -1,0 +1,12 @@
+{
+  "version": 2,
+  "skills": {
+    "next-dev-loop": {
+      "source": "vercel/next.js",
+      "commit": "56c71a2cc458002ae8ccaaedfd128623a49f8047",
+      "sourceType": "github",
+      "skillPath": "skills/next-dev-loop/SKILL.md",
+      "computedHash": "78ebafaabaa8fd170da34957943f5845436f66c04daf85a93fc759f38a50a4ca"
+    }
+  }
+}

@@ -1,8 +1,8 @@
 import { getMeetings } from "@/lib/meetings-db";
 import { redirect } from "next/navigation";
 
-export default function CurrentMeetingPage() {
-  const meetings = [...getMeetings()].sort(
+export default async function CurrentMeetingPage() {
+  const meetings = (await getMeetings()).sort(
     (a, b) => b.date.localeCompare(a.date)
   );
 

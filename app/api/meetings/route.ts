@@ -5,7 +5,7 @@ export async function GET(request: Request) {
 
   const date = searchParams.get("date");
 
-  const meetings = getMeetings(date);
+  const meetings = await getMeetings(date);
 
   return Response.json(meetings);
 }

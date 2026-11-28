@@ -21,7 +21,7 @@ export async function GET(
   }
 
   // Look for the meeting in our data.
-  const meeting = getMeetingById(meetingId);
+  const meeting = await getMeetingById(meetingId);
 
   // Return 404 if the meeting does not exist.
   if (!meeting) {

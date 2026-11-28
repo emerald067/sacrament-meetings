@@ -1,159 +1,142 @@
+import { neon } from '@neondatabase/serverless';
 import type { SacramentMeeting } from './types';
 
-const meetings: SacramentMeeting[] = [
-  {
-    id: 1,
-    date: '2026-11-15',
-    meetingType: 'regular',
-    presiding: 'Bishop Smith',
-    conducting: 'Brother Jones',
-    announcements: ['Ward temple night: November 22'],
-    openingHymn: { number: 2, title: 'The Spirit of God' },
-    openingPrayer: 'Sister Williams',
-    wardBusiness: [
-      { description: 'Sustaining of new Primary president' },
-    ],
-    stakeBusiness: false,
-    sacramentHymn: {
-      number: 169,
-      title: 'As Now We Take the Sacrament',
-    },
-    speakers: [
-      {
-        name: 'Sister Brown',
-        topic: 'Faith in Jesus Christ',
-        type: 'speaker',
-      },
-      {
-        name: 'Youth Choir',
-        topic: 'Musical Number',
-        type: 'musical-number',
-      },
-      {
-        name: 'Brother Davis',
-        topic: 'Following the Savior',
-        type: 'speaker',
-      },
-    ],
-    closingHymn: { number: 31, title: 'O God, Our Help in Ages Past' },
-    closingPrayer: 'Brother Davis',
-  },
-  {
-    id: 2,
-    date: '2026-11-08',
-    meetingType: 'testimony',
-    presiding: 'Bishop Smith',
-    conducting: 'Brother Adams',
-    announcements: ['Youth activity: November 14'],
-    openingHymn: { number: 1, title: 'The Morning Breaks' },
-    openingPrayer: 'Sister Johnson',
-    wardBusiness: [],
-    stakeBusiness: false,
-    sacramentHymn: {
-      number: 172,
-      title: 'In Humility, Our Savior',
-    },
-    speakers: [],
-    closingHymn: { number: 19, title: 'We Thank Thee, O God, for a Prophet' },
-    closingPrayer: 'Sister Brown',
-  },
-  {
-    id: 3,
-    date: '2026-11-01',
-    meetingType: 'regular',
-    presiding: 'President Clark',
-    conducting: 'Brother James',
-    announcements: ['Stake conference preparation'],
-    openingHymn: { number: 3, title: 'Now Let Us Rejoice' },
-    openingPrayer: 'Brother Wilson',
-    wardBusiness: [
-      { description: 'Ward council update' },
-    ],
-    stakeBusiness: true,
-    sacramentHymn: {
-      number: 174,
-      title: 'While of These Emblems We Partake',
-    },
-    speakers: [
-      {
-        name: 'Sister Green',
-        topic: 'The Power of Prayer',
-        type: 'speaker',
-      },
-      {
-        name: 'Primary Children',
-        topic: 'Children’s Musical Number',
-        type: 'musical-number',
-      },
-    ],
-    closingHymn: { number: 30, title: 'Come, Come, Ye Saints' },
-    closingPrayer: 'Brother Thomas',
-  },
-  {
-    id: 4,
-    date: '2026-10-25',
-    meetingType: 'stake',
-    presiding: 'President Clark',
-    conducting: 'Brother Adams',
-    announcements: ['Stake leadership meeting'],
-    openingHymn: { number: 4, title: 'Truth Eternal' },
-    openingPrayer: 'Sister White',
-    wardBusiness: [],
-    stakeBusiness: true,
-    sacramentHymn: {
-      number: 169,
-      title: 'As Now We Take the Sacrament',
-    },
-    speakers: [
-      {
-        name: 'President Clark',
-        topic: 'Serving in the Stake',
-        type: 'speaker',
-      },
-    ],
-    closingHymn: { number: 27, title: 'Praise to the Man' },
-    closingPrayer: 'Brother James',
-  },
-  {
-    id: 5,
-    date: '2026-10-18',
-    meetingType: 'general',
-    presiding: 'President Clark',
-    conducting: 'Brother Jones',
-    announcements: ['General meeting announcements'],
-    openingHymn: { number: 5, title: 'High on the Mountain Top' },
-    openingPrayer: 'Sister Williams',
-    wardBusiness: [],
-    stakeBusiness: false,
-    sacramentHymn: {
-      number: 170,
-      title: 'God, Our Father, Hear Us Pray',
-    },
-    speakers: [
-      {
-        name: 'President Smith',
-        topic: 'Building Faith',
-        type: 'speaker',
-      },
-    ],
-    closingHymn: { number: 26, title: 'Joseph Smith’s First Prayer' },
-    closingPrayer: 'Brother Wilson',
-  },
-];
+const sql = neon(process.env.DATABASE_URL!);
 
-
-export function getMeetings(
+export async function getMeetings(
   date?: string | null,
-): SacramentMeeting[] {
+): Promise<SacramentMeeting[]> {
   if (date) {
-    return meetings.filter((meeting) => meeting.date === date);
+    const meetings = await sql`
+      SELECT
+        id,
+        date::text AS date,
+        meeting_type AS "meetingType",
+        presiding,
+        conducting,
+        announcements,
+        opening_hymn AS "openingHymn",
+        opening_prayer AS "openingPrayer",
+        ward_business AS "wardBusiness",
+        stake_business AS "stakeBusiness",
+        sacrament_hymn AS "sacramentHymn",
+        speakers,
+        closing_hymn AS "closingHymn",
+        closing_prayer AS "closingPrayer"
+      FROM meetings
+      WHERE date = ${date}
+      ORDER BY date DESC
+    `;
+
+    return meetings as unknown as SacramentMeeting[];
   }
 
-  return meetings;
+  const meetings = await sql`
+    SELECT
+      id,
+      date::text AS date,
+      meeting_type AS "meetingType",
+      presiding,
+      conducting,
+      announcements,
+      opening_hymn AS "openingHymn",
+      opening_prayer AS "openingPrayer",
+      ward_business AS "wardBusiness",
+      stake_business AS "stakeBusiness",
+      sacrament_hymn AS "sacramentHymn",
+      speakers,
+      closing_hymn AS "closingHymn",
+      closing_prayer AS "closingPrayer"
+    FROM meetings
+    ORDER BY date DESC
+  `;
+
+  return meetings as unknown as SacramentMeeting[];
 }
 
-export function getMeetingById(
+
+export type MeetingSearchResult = {
+  meetings: SacramentMeeting[];
+  totalCount: number;
+};
+
+export async function searchMeetings(
+  query: string,
+  page: number,
+): Promise<MeetingSearchResult> {
+  const searchTerm = `%${query.trim()}%`;
+  const pageSize = 5;
+  const offset = (page - 1) * pageSize;
+
+  const meetings = await sql`
+    SELECT
+      id,
+      date::text AS date,
+      meeting_type AS "meetingType",
+      presiding,
+      conducting,
+      announcements,
+      opening_hymn AS "openingHymn",
+      opening_prayer AS "openingPrayer",
+      ward_business AS "wardBusiness",
+      stake_business AS "stakeBusiness",
+      sacrament_hymn AS "sacramentHymn",
+      speakers,
+      closing_hymn AS "closingHymn",
+      closing_prayer AS "closingPrayer"
+    FROM meetings
+    WHERE
+      ${query.trim()} = ''
+      OR presiding ILIKE ${searchTerm}
+      OR conducting ILIKE ${searchTerm}
+      OR meeting_type ILIKE ${searchTerm}
+      OR speakers::text ILIKE ${searchTerm}
+    ORDER BY date DESC
+    LIMIT ${pageSize}
+    OFFSET ${offset}
+  `;
+
+  const countResult = await sql`
+    SELECT COUNT(*)::int AS total_count
+    FROM meetings
+    WHERE
+      ${query.trim()} = ''
+      OR presiding ILIKE ${searchTerm}
+      OR conducting ILIKE ${searchTerm}
+      OR meeting_type ILIKE ${searchTerm}
+      OR speakers::text ILIKE ${searchTerm}
+  `;
+
+  return {
+    meetings: meetings as unknown as SacramentMeeting[],
+    totalCount: countResult[0].total_count as number,
+  };
+}
+
+
+
+export async function getMeetingById(
   id: number,
-): SacramentMeeting | null {
-  return meetings.find((meeting) => meeting.id === id) ?? null;
+): Promise<SacramentMeeting | null> {
+  const meetings = await sql`
+    SELECT
+      id,
+      date::text AS date,
+      meeting_type AS "meetingType",
+      presiding,
+      conducting,
+      announcements,
+      opening_hymn AS "openingHymn",
+      opening_prayer AS "openingPrayer",
+      ward_business AS "wardBusiness",
+      stake_business AS "stakeBusiness",
+      sacrament_hymn AS "sacramentHymn",
+      speakers,
+      closing_hymn AS "closingHymn",
+      closing_prayer AS "closingPrayer"
+    FROM meetings
+    WHERE id = ${id}
+  `;
+
+  return (meetings[0] as unknown as SacramentMeeting) ?? null;
 }
