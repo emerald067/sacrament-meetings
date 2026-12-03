@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import Link from "next/link";
 import MeetingCard from "@/components/MeetingCard";
 import MeetingSearch from "@/components/MeetingSearch";
 import Pagination from "@/components/Pagination";
@@ -36,6 +37,15 @@ export default async function MeetingsPage({
       <h1 className="mb-6 text-3xl font-bold text-blue-900">
         All Sacrament Meetings
       </h1>
+
+      <div className="mb-6">
+        <Link
+          href="/meetings/new"
+          className="inline-block rounded-lg bg-blue-900 px-5 py-3 font-semibold text-white hover:bg-blue-800"
+        >
+          + Create New Meeting
+        </Link>
+      </div>
 
       <Suspense fallback={<p>Loading search...</p>}>
         <MeetingSearch />

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import MeetingDetail from "@/components/MeetingDetail";
 import type { SacramentMeeting } from "@/lib/types";
 import { notFound } from "next/navigation";
@@ -28,5 +29,18 @@ export default async function MeetingDetails({
 
   const meeting: SacramentMeeting = await response.json();
 
-  return <MeetingDetail meeting={meeting} />;
+  return (
+    <div>
+      <div className="mx-auto mb-6 max-w-4xl text-right">
+        <Link
+          href={`/meetings/${meeting.id}/edit`}
+          className="inline-block rounded-lg bg-amber-500 px-5 py-3 font-semibold text-white hover:bg-amber-600"
+        >
+          Edit Meeting
+        </Link>
+      </div>
+
+      <MeetingDetail meeting={meeting} />
+    </div>
+  );
 }

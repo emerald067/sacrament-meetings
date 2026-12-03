@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import type { SacramentMeeting } from '@/lib/types';
+import DeleteMeetingButton from "./DeleteMeetingButton";
 
 interface MeetingCardProps {
   meeting: SacramentMeeting;
@@ -46,6 +47,7 @@ export default function MeetingCard({ meeting }: MeetingCardProps) {
       >
         View Meeting Details
       </Link>
+      <DeleteMeetingButton id={meeting.id} />
     </article>
   );
 }

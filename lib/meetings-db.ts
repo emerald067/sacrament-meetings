@@ -1,7 +1,13 @@
 import { neon } from '@neondatabase/serverless';
 import type { SacramentMeeting } from './types';
 
-const sql = neon(process.env.DATABASE_URL!);
+const databaseUrl = process.env.DATABASE_URL;
+
+if (!databaseUrl) {
+  throw new Error("DATABASE_URL is not configured.");
+}
+
+const sql = neon(databaseUrl);
 
 export async function getMeetings(
   date?: string | null,
@@ -139,4 +145,77 @@ export async function getMeetingById(
   `;
 
   return (meetings[0] as unknown as SacramentMeeting) ?? null;
+}
+
+
+
+// CREATE MEETING
+export async function createMeeting(
+  meeting: Omit<SacramentMeeting, "id">,
+): Promise<void> {
+  await sql`
+    INSERT INTO meetings (
+      date,
+      meeting_type,
+      presiding,
+      conducting,
+      announcements,
+      opening_hymn,
+      opening_prayer,
+      ward_business,
+      stake_business,
+      sacrament_hymn,
+      speakers,
+      closing_hymn,
+      closing_prayer
+    )
+    VALUES (
+      ${meeting.date},
+      ${meeting.meetingType},
+      ${meeting.presiding},
+      ${meeting.conducting},
+      ${meeting.announcements ?? []},
+      ${JSON.stringify(meeting.openingHymn)}::jsonb,
+      ${meeting.openingPrayer},
+      ${JSON.stringify(meeting.wardBusiness)}::jsonb,
+      ${meeting.stakeBusiness},
+      ${JSON.stringify(meeting.sacramentHymn)}::jsonb,
+      ${JSON.stringify(meeting.speakers)}::jsonb,
+      ${JSON.stringify(meeting.closingHymn)}::jsonb,
+      ${meeting.closingPrayer}
+    )
+  `;
+}
+
+// UPDATE MEETING
+export async function updateMeeting(
+  id: number,
+  meeting: Omit<SacramentMeeting, "id">,
+): Promise<void> {
+  await sql`
+    UPDATE meetings
+    SET
+      date = ${meeting.date},
+      meeting_type = ${meeting.meetingType},
+      presiding = ${meeting.presiding},
+      conducting = ${meeting.conducting},
+      announcements = ${meeting.announcements ?? []},
+      opening_hymn = ${JSON.stringify(meeting.openingHymn)}::jsonb,
+      opening_prayer = ${meeting.openingPrayer},
+      ward_business = ${JSON.stringify(meeting.wardBusiness)}::jsonb,
+      stake_business = ${meeting.stakeBusiness},
+      sacrament_hymn = ${JSON.stringify(meeting.sacramentHymn)}::jsonb,
+      speakers = ${JSON.stringify(meeting.speakers)}::jsonb,
+      closing_hymn = ${JSON.stringify(meeting.closingHymn)}::jsonb,
+      closing_prayer = ${meeting.closingPrayer}
+    WHERE id = ${id}
+  `;
+}
+
+// DELETE MEETING
+export async function deleteMeeting(id: number): Promise<void> {
+  await sql`
+    DELETE FROM meetings
+    WHERE id = ${id}
+  `;
 }
