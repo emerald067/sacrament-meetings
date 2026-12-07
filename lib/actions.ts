@@ -1,5 +1,6 @@
 "use server";
 
+import { auth } from "@/auth";
 import { z } from "zod";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
@@ -19,6 +20,14 @@ export type State = {
     };
 };
 
+
+async function requireAdmin() {
+  const session = await auth();
+
+  if (!session?.user) {
+    throw new Error("You must sign in to manage meetings.");
+  }
+}
 
 const MeetingFormSchema = z.object({
     date: z.string().refine(
@@ -129,6 +138,7 @@ export async function createMeeting(
     _prevState: State,
     formData: FormData,
 ): Promise<State> {
+    await requireAdmin();
     const validated = MeetingFormSchema.safeParse(getFormData(formData));
 
     if (!validated.success) {
@@ -154,6 +164,7 @@ export async function updateMeeting(
     _prevState: State,
     formData: FormData,
 ): Promise<State> {
+    await requireAdmin();
     const validated = MeetingFormSchema.safeParse(getFormData(formData));
 
     if (!validated.success) {
@@ -176,6 +187,7 @@ export async function updateMeeting(
 }
 
 export async function deleteMeeting(formData: FormData): Promise<void> {
+    await requireAdmin();
     const id = Number(formData.get("id"));
 
     if (!Number.isInteger(id) || id <= 0) {

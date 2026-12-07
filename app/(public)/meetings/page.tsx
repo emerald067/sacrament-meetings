@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import Link from "next/link";
 import MeetingCard from "@/components/MeetingCard";
@@ -74,3 +75,9 @@ export default async function MeetingsPage({
     </div>
   );
 }
+
+export const metadata: Metadata = {
+  title: "All Meetings",
+  description:
+    "Browse, search, and view scheduled sacrament meetings.",
+};
